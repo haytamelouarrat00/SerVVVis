@@ -1,32 +1,110 @@
 % ===========================================================================
 % I. INTRODUCTION
-% Beats:
-%  - Renderable scene models (mesh/NeRF/3DGS) move from offline reconstruction
-%    into the control loop; the representation becomes "part of the plant".
-%  - Gap: NVS metrics (PSNR/SSIM/LPIPS) score static views; they do not measure
-%    closed-loop control usability (depth in L_x, gradients, feature repeat.).
-%  - Contributions (3) + Outline. DO NOT leave these two subsections empty.
-%  - State RQ1-RQ4 explicitly (see paper_notes/research_framing.md).
+% Thesis: renderable scene models are now part of the control loop, yet they are
+% graded only by NVS metrics that say nothing about closed-loop control. We
+% benchmark controller x representation and show quality != control usability.
+% Framing: falsifying counterexample + controller-dependence (NOT a correlation).
 % ===========================================================================
 \section{Introduction}
 \label{sec:intro}
-% TODO. Placeholder so the document compiles:
-\IEEEPARstart{V}{isual} servoing placeholder.
 
-\subsection{Motivation}
-\label{sec:motivation}
-% TODO: representation-is-part-of-the-plant argument; NVS-vs-control gap;
-% mechanistic list (depth/gradients/feature repeatability/conditioning).
+\IEEEPARstart{P}{hotorealistic} scene reconstruction has become fast and
+accessible. Neural radiance fields (NeRF)~\cite{mildenhall2020nerf} and, more
+recently, 3D Gaussian Splatting (3DGS)~\cite{kerbl20233dgs} reconstruct a scene
+from a handful of posed images and re-render it from unseen viewpoints with a
+fidelity that was out of reach only a few years ago. These models are moving out
+of offline view synthesis and into robotic systems, where they act as digital
+twins, differentiable maps, and live sources of synthetic imagery. In this last
+role a representation is no longer a passive display of the scene: it becomes an
+active component of a control loop, supplying both the reference image a
+controller regulates toward and the rendered depth and photometric structure
+that the control law itself depends on.
+
+Yet the community that builds these representations measures their quality almost
+exclusively with novel-view synthesis (NVS) metrics---PSNR, SSIM, and
+LPIPS---computed on static, held-out views. These metrics answer one isolated
+question: how closely does a rendered image resemble a real photograph from the
+same pose? That is the right question when the output is consumed by a human eye,
+and the wrong one---or at least a badly incomplete one---when the output is
+consumed by a feedback controller.
+
+A visual servoing loop does not merely look at a rendered image; it acts on it,
+repeatedly, in closed loop. At each iteration the controller renders the scene
+from the current camera pose, forms an error signal against the target, computes
+a camera velocity, and integrates it to move the camera---which changes the next
+render, and so on until convergence. The representation is therefore queried not
+at a fixed set of evaluation poses but along a trajectory that its own outputs
+generate, and the signal the controller extracts is not the RGB image alone.
+Feature-based servoing consumes the repeatability of keypoints across views and
+the depth sampled at those keypoints; dense photometric servoing consumes the
+per-pixel intensity gradient and per-pixel depth across the whole image. In both
+cases these quantities are assembled into an interaction matrix whose
+conditioning governs whether the commanded velocity is stable, and small
+per-iteration errors accumulate through feedback over the entire trajectory.
+
+None of this is captured by a per-view image-quality score. A depth field can be
+biased or discontinuous in a way that barely moves a frame-averaged depth error
+yet, passed through the interaction matrix at every iteration, steadily pushes
+the converged pose away from the target. Photometric gradients can be subtly
+aliased or over-smoothed, perceptually invisible and essentially unpenalized by
+SSIM, while still misdirecting the descent step of a direct controller. Rendering
+artifacts that cost a fraction of a decibel in PSNR can destroy the
+correspondence repeatability that feature-based control assumes, or drive the
+interaction matrix toward rank deficiency. A high NVS score certifies that a
+representation \emph{looks} correct from a fixed viewpoint; it does not certify
+that a control loop closed against that representation will converge, or that it
+will converge to the right pose.
+
+The gap is sharpened because different controllers stress a representation
+through different channels, so a representation that is adequate for one may be
+inadequate for another. Each representation, in turn, fails along its own
+axis---floaters and silhouette depth discontinuities for splatting, geometric
+haze and depth noise for neural fields, texture and geometry gaps for
+meshes---and these defects reach each controller through a different door. It is
+thus not even clear that the representation best suited to one controller is best
+suited to another. A practitioner assembling a model-based servoing pipeline, and
+a researcher proposing a new representation for robotics, both currently lack any
+control-relevant basis for that choice.
+
+This paper supplies one. We build a benchmark that couples multiple visual
+servoing controllers to multiple renderable scene representations behind a single
+render/depth interface, so that any controller runs unchanged on any
+representation and every difference in behaviour is attributable to the factor
+under test. Concretely, we ask: \textbf{(RQ1)} does high novel-view rendering
+quality imply good closed-loop servoing performance on the same scene?
+\textbf{(RQ2)} at a fixed representation, how does controller choice change
+convergence, accuracy, and cost? \textbf{(RQ3)} at a fixed controller, how do
+representations rank, and is that ranking stable across controllers?
+\textbf{(RQ4)} which representation-side property---rendered depth, photometric
+gradients, or feature repeatability and interaction-matrix
+conditioning---best explains the observed closed-loop behaviour? Our central
+empirical finding answers RQ1 in the negative: the scene that a representation
+renders best by every NVS metric can be its \emph{worst} substrate for dense
+photometric servoing, while feature-based servoing on the same scene is largely
+unaffected. Control usability is therefore a property of the
+(controller~$\times$~representation) pairing, not of rendering fidelity alone, and
+NVS leaderboards can be actively misleading about it.
 
 \noindent\textbf{Contributions.}
 \begin{enumerate}
-    \item % TODO: open benchmark, common render/depth interface.
-          Placeholder contribution.
-    \item % TODO: closed-loop protocol + metric suite (NVS vs control-usability).
-          Placeholder contribution.
-    \item % TODO: empirical finding (quality != usability; interaction-dependent).
-          Placeholder contribution.
+    \item An open benchmark that couples multiple visual servoing controllers
+          (feature-based IBVS and dense photometric VS) to multiple renderable
+          scene representations (textured mesh, NeRF, 3DGS) behind a single
+          render/depth interface, enabling controlled cross-factor comparison.
+    \item A closed-loop evaluation protocol and metric suite that separates
+          \emph{rendering-quality} metrics (PSNR/SSIM/LPIPS) from
+          \emph{control-usability} metrics (convergence, APE/RPE pose error,
+          iterations, and runtime), evaluated over a set of indoor scenes.
+    \item An empirical demonstration that rendering quality does not predict
+          closed-loop servoing usability, that the best
+          controller--representation pairing is interaction-dependent, and an
+          analysis of the dominant failure modes from the loop's own
+          diagnostics.
 \end{enumerate}
 
-\subsection{Outline}
-% TODO: one-sentence roadmap of Sections II-IX.
+The remainder of the paper reviews related work (Sec.~\ref{sec:related}), defines
+the controllers (Sec.~\ref{sec:vs}) and representations (Sec.~\ref{sec:reps})
+under test, details the benchmark (Sec.~\ref{sec:design}) and evaluation protocol
+(Sec.~\ref{sec:protocol}), reports results (Sec.~\ref{sec:results}), and closes
+with discussion, limitations, and conclusions
+(Secs.~\ref{sec:discussion}--\ref{sec:conclusion}).
