@@ -1,0 +1,25 @@
+% ===========================================================================
+% V. BENCHMARK DESIGN
+%  - Common render/depth interface (fairness: controller can't tell which rep).
+%  - Virtual visual servoing loop (identical in every cell; shared guards:
+%    velocity clip + rank/condition check).
+%  - Factorial factors table (primary: controller x representation; secondary:
+%    depth source, feature backend). FLAG: fill or justify the Mesh x Photometric
+%    cell; do not advertise the MoGe depth level unless runs exist.
+%  - Architecture figure (fig:arch) -- the single most valuable figure. ADD IT.
+% ===========================================================================
+\section{Benchmark Design}
+\label{sec:design}
+% TODO. Placeholder so the document compiles.
+Placeholder benchmark design.
+
+\begin{figure}[t]
+    \centering
+    % TODO: \includegraphics[width=\linewidth]{benchmark_arch.pdf}
+    \caption{Benchmark architecture: controllers $\Ctrl$ and representations
+    $\Rep$ meet at a common render/depth interface.}
+    \label{fig:arch}
+\end{figure}
+
+% TODO: Table I (factors). Uncomment and fill.
+% \begin{table}[t] ... \label{tab:factors} ... \end{table}

@@ -1,0 +1,37 @@
+% ===========================================================================
+% III. VISUAL SERVOING (controllers under test)
+%  A. Feature-Based / Geometric VS (FBVS/IBVS)
+%     - point interaction matrix L_x(x,y,Z); SIFT/XFeat + RANSAC; rank/cond guard.
+%  B. Direct / Photometric VS (Collewet-Marchand)
+%     - luminance SSD; L_I = -grad(I)^T L_x; per-pixel Z; LM + Huber; pixel select.
+% Unify gain notation. State the shared control law once.
+% ===========================================================================
+\section{Visual Servoing}
+\label{sec:vs}
+% Shared control law (verified correct against Chaumette-Hutchinson):
+\begin{equation}
+    \vs = -\lambda \, \widehat{\Ls}^{+}\, \eframe ,
+    \label{eq:control}
+\end{equation}
+% TODO. Placeholder so the document compiles.
+Placeholder visual servoing.
+
+\subsection{Feature-Based Visual Servoing}
+\label{sec:fbvs}
+% TODO: point interaction matrix (eq:Lx), features, depth sampling, guards.
+\begin{equation}
+    \Ls_{\pixel_i} =
+    \begin{bmatrix}
+        -\tfrac{1}{Z_i} & 0 & \tfrac{x_i}{Z_i} & x_i y_i & -(1+x_i^2) & y_i\\[2pt]
+        0 & -\tfrac{1}{Z_i} & \tfrac{y_i}{Z_i} & 1+y_i^2 & -x_i y_i & -x_i
+    \end{bmatrix}.
+    \label{eq:Lx}
+\end{equation}
+
+\subsection{Direct / Photometric Visual Servoing}
+\label{sec:pvs}
+% TODO: luminance feature, per-pixel depth, pixel selection, robustness.
+\begin{equation}
+    \Ls_{\img(\pixel)} = -\nabla \img^{\top}\, \Ls_{\pixel}(\Zdepth).
+    \label{eq:LI}
+\end{equation}

@@ -1,0 +1,89 @@
+%==============================================================================
+% RA-L (IEEE Robotics and Automation Letters)
+% "Benchmarking Visual Servoing Controllers Across Neural and Explicit
+%  Scene Representations"
+%
+% MODULAR SOURCE: this file is the ONLY file you compile. Every section lives
+% in its own file under sections/ and is pulled in with \input below. To add,
+% remove, or reorder a section, edit the \input list at the bottom of this file.
+%
+% Compile:  pdflatex main -> bibtex main -> pdflatex main -> pdflatex main
+%   (or:    latexmk -pdf main.tex)
+% RA-L page limit: 6 pages (+ up to 2 at extra charge). Keep it tight.
+%==============================================================================
+\documentclass[letterpaper, 10pt, journal, twoside]{IEEEtran}
+
+% ---- Packages -------------------------------------------------------------
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{subcaption}
+\usepackage{bm}
+\usepackage{cite}
+\usepackage{url}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+
+% Figures live in fig/ ; add more search paths here if needed.
+\graphicspath{{fig/}}
+
+% ---- Handy macros ---------------------------------------------------------
+% Keep notation centralized so every section file stays consistent.
+\newcommand{\Ls}{\mathbf{L}}          % interaction matrix
+\newcommand{\vs}{\mathbf{v}}          % camera velocity (twist)
+\newcommand{\pixel}{\mathbf{x}}       % image point
+\newcommand{\eframe}{\mathbf{e}}      % error vector
+\newcommand{\Zdepth}{Z}               % per-pixel depth
+\newcommand{\Rep}{\mathcal{R}}        % scene representation
+\newcommand{\Ctrl}{\mathcal{C}}       % controller
+\newcommand{\img}{\mathbf{I}}         % image (luminance)
+\newcommand{\pose}{\mathbf{p}}        % camera pose / measurement pose
+\newcommand{\feat}{\mathbf{s}}        % feature vector
+
+% ---------------------------------------------------------------------------
+\begin{document}
+
+% ---- Title ----------------------------------------------------------------
+\title{Benchmarking Visual Servoing Controllers\\
+Across Neural and Explicit Scene Representations}
+
+\author{Haytam El Ouarrat, Youssef Alj, Guillaume Carron, and Mustapha Mouaddib%
+\thanks{Manuscript received: Month, DD, YYYY; Revised ...; Accepted ...}%
+\thanks{This paper was recommended for publication by Editor ... upon evaluation of the reviewers' comments. This work was supported by ...}%
+\thanks{The authors are with \ldots\ {\tt\small email@domain}}%
+\thanks{Digital Object Identifier (DOI): see top of this page.}}
+
+% ---- RA-L header stubs ----------------------------------------------------
+\markboth{IEEE Robotics and Automation Letters. Preprint Version. Accepted Month, YYYY}%
+{El Ouarrat \MakeLowercase{\textit{et al.}}: Benchmarking Visual Servoing Across Scene Representations}
+
+\maketitle
+
+% ---- Front matter ---------------------------------------------------------
+\input{sections/00_abstract}
+
+\begin{IEEEkeywords}
+Visual Servoing, Performance Evaluation and Benchmarking, 3D Gaussian
+Splatting, Neural Radiance Fields, Sensor-based Control.
+\end{IEEEkeywords}
+
+% ---- Body: one \input per section -----------------------------------------
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_visual_servoing}
+\input{sections/04_scene_representations}
+\input{sections/05_benchmark_design}
+\input{sections/06_evaluation_protocol}
+\input{sections/07_results}
+\input{sections/08_discussion}
+\input{sections/09_limitations}
+\input{sections/10_conclusion}
+
+% ---- Back matter ----------------------------------------------------------
+\section*{Acknowledgment}
+% TODO: funding, collaborators, compute.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
