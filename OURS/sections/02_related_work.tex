@@ -1,14 +1,64 @@
 % ===========================================================================
 % II. RELATED WORK
-% Subsections:
-%  - Visual servoing controllers (IBVS / feature-based; direct/photometric).
-%  - Scene representations for robotics (mesh, NeRF, 3DGS as render+depth).
-%  - Benchmarks/evaluation in VS + closest work (Chagouti GS-PVS; Zhang 3D-map
-%    localization comparison). Position the gap: we vary the representation
-%    inside a CLOSED loop, not single-shot localization.
-% Keep tight; move representation FAILURE predictions to Discussion.
+% Three threads: (A) VS controllers, (B) renderable representations as the map,
+% (C) comparing representations + the gap we fill. Keep descriptive; defer
+% representation FAILURE analysis to Results/Discussion.
 % ===========================================================================
 \section{Related Work}
 \label{sec:related}
-% TODO. Placeholder so the document compiles.
-Placeholder related work.
+
+\subsection{Visual Servoing}
+Visual servoing regulates a camera toward a desired view by mapping image
+measurements to a velocity command through an interaction
+matrix~\cite{chaumette2006}. Feature-based, or image-based, visual servoing
+(IBVS) drives the reprojection error of geometric features---classically
+points---to zero, using an interaction matrix built from feature coordinates and
+depth~\cite{chaumette2006}; it enjoys a wide convergence domain but depends on
+repeatable detection, correspondence, and per-feature depth. Direct or
+photometric visual servoing instead uses the image intensities themselves,
+minimizing the pixel-wise photometric error and building the interaction matrix
+from the dense image gradient and per-pixel depth via the optical-flow
+constraint~\cite{collewet2011,horn1981flow}; this removes feature extraction and
+is highly precise at convergence, but has a narrower basin and relies on dense
+photometric consistency and accurate per-pixel depth across the whole image.
+Recent work widens the feature side with pretrained vision-transformer
+descriptors inside IBVS, improving robustness without task-specific
+training~\cite{scherl2025vitvs}. Because servoing is local and reactive, it is
+often embedded in planners and navigation stacks---as the steering function of a
+sampling-based planner~\cite{reyes2023visualrrt}, or as a photometric
+path-follower against a stored visual model~\cite{rodriguez2020,%
+rodriguez2021sensors,crombez2015}. All of these methods presuppose a source of
+reference images and depth; \emph{what that source should be} is exactly the
+question we study.
+
+\subsection{Renderable Representations as the Map}
+Early model-based servoing stored the environment as a dense point cloud or a
+textured model and localized against it~\cite{crombez2015}. More recently,
+learned renderable representations have taken that role.
+NeRF~\cite{mildenhall2020nerf} and 3DGS~\cite{kerbl20233dgs} reconstruct a scene
+from posed images and re-render it, and both the rendered image and an implicit
+rendered depth can feed a control or estimation loop. Wang et
+al.~\cite{wang2023nerfibvs} exploit a NeRF prior to bootstrap coarse pose
+regression and refine it with IBVS. Closest to our setting, Chagouti et
+al.~\cite{chagouti2026} perform photometric virtual visual servoing entirely
+inside a Gaussian-Splatting model: the model renders the current view, the
+pixel-wise error to a target drives pose optimization, and depth is obtained from
+the representation rather than an external sensor. This demonstrates that
+photometric servoing can converge on a single, well-reconstructed splatting
+model, and is the direct basis for the present work---which asks whether that
+result holds \emph{across} representations and controllers, and whether rendering
+quality predicts it.
+
+\subsection{Comparing Representations, and the Gap}
+The choice of representation has begun to be studied on the open-loop side.
+Zhang et al.~\cite{zhang2026vloc} compare point-cloud, mesh, and NeRF maps for
+single-image visual localization, synthesizing database views from each and
+reporting localization success across representations. That work varies the
+representation as a controlled factor and measures a downstream task rather than
+image quality---but the task is single-shot localization, not a closed feedback
+loop. On the representation side, quality is otherwise reported almost
+exclusively through NVS metrics---PSNR, SSIM~\cite{wang2004ssim}, and
+LPIPS~\cite{zhang2018lpips}---computed on held-out views in isolation from any
+controller. To our knowledge, no benchmark varies both the representation and the
+controller behind a common interface, measures closed-loop servoing behaviour,
+and asks whether NVS quality predicts it. We fill that gap.
